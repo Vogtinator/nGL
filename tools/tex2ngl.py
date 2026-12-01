@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 import os
 import sys
 from PIL import Image
@@ -9,29 +9,30 @@ def ngl_name(string):
     return "".join([c if c.isalnum() else "_" for c in string])
 
 def color2ngl(r, g, b, _=0):
-    return (r & 0b11111000) << 8 | (g & 0b11111100) << 3 | (b & 0b11111000) >> 3
+    # RGB111 for now
+    return (r & 0b10000000) >> 7 | (g & 0b10000000) >> 6 | (b & 0b10000000) >> 5
 
 def tex2ngl(src):
     """Converts src to C header containing nGL TEXTURE. Returns tuple(code, object name, tuple(w, h))."""
-    img = Image.open(src)
+    img = Image.open(src).convert(mode="RGBA")
     width, height = img.size
     name = ngl_name(os.path.splitext(os.path.basename(src))[0])
 
-    out = "COLOR texdata_{name}[] = {{\n".format(name=name)
+    out = "static constexpr const COLOR texdata_{name}[] = {{\n".format(name=name)
     i = 0
-    for rgb in img.getdata():
-        out += "0x" + format(color2ngl(*rgb), "04x") + ", "
+    for rgb in img.get_flattened_data():
+        out += "0x" + format(color2ngl(*rgb), "02x") + ", "
         i += 1
         if i % width == 0:
             out += "\n    "
     out += "};\n\n"
 
-    out += """constexpr const TEXTURE tex_{name} = {{
-    .width = {width},
-    .height = {height},
-    .has_transparency = false,
-    .transparent_color = 0x0000,
-    .bitmap = texdata_{name}
+    out += """static constexpr const TEXTURE {name} = {{
+.width = {width},
+.height = {height},
+.has_transparency = false,
+.transparent_color = 0x0000,
+.bitmap = const_cast<COLOR*>(texdata_{name})
 }};
 
 """.format(name=name, width=width, height=height)
