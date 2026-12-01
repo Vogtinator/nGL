@@ -5,7 +5,7 @@
 
 #define pi 3.14159265f
 
-#define LUT_SIZE ((FFix(360+90).value)+1)
+#define LUT_SIZE ((FFix(90).value)+1)
 
 struct Tables {
     FFix table_sin[LUT_SIZE];
@@ -35,11 +35,22 @@ void uninit_fastmath()
 }
 
 FFix fast_sin(FFix deg)
-{	
-    return tables.table_sin[deg.value];
+{
+    if (deg < FFix(0))
+        return fast_sin(deg + FFix(360));
+    else if (deg <= FFix(90))
+        return tables.table_sin[deg.value];
+    else if (deg <= FFix(180))
+        return fast_sin(FFix(180) - deg);
+    else if (deg <= FFix(270))
+        return -fast_sin(deg - FFix(180));
+    else if (deg <= FFix(360))
+        return -fast_sin(FFix(360) - deg);
+    else // deg >= FFix(360)
+        return fast_sin(deg - FFix(360));
 }
 
 FFix fast_cos(FFix deg)
 {	
-    return tables.table_sin[deg.value + FFix(90).value];
+    return fast_sin(deg + FFix(90));
 }
