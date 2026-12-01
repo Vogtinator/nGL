@@ -31,9 +31,9 @@ typedef Fix<8, int32_t> GLFix;
  */
 
 /* If TEXTURE_SUPPORT is enabled and a VERTEX has this as color, black pixels of the texture won't be drawn */
-#define TEXTURE_TRANSPARENT 0xF000
+#define TEXTURE_TRANSPARENT 0xF0
 /* Disables backface culling for this face */
-#define TEXTURE_DRAW_BACKFACE 0x0F00
+#define TEXTURE_DRAW_BACKFACE 0x0F
 
 typedef uint8_t COLOR;
 
