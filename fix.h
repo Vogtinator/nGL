@@ -81,7 +81,7 @@ public:
         value = v << s;
     }
 
-    void fromFloat(const float v)
+    constexpr void fromFloat(const float v)
     {
         value = static_cast<T>(v * static_cast<float>(1<<s));
     }
