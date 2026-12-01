@@ -829,6 +829,7 @@ GLFix nglGetNearPlane()
 void glColor3f(const GLFix r, const GLFix g, const GLFix b)
 {
     color = colorRGB(r, g, b);
+    color = 0xFF;
 }
 
 void glTexCoord2f(const GLFix nu, const GLFix nv)

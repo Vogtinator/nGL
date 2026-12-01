@@ -35,7 +35,7 @@ typedef Fix<8, int32_t> GLFix;
 /* Disables backface culling for this face */
 #define TEXTURE_DRAW_BACKFACE 0x0F00
 
-typedef uint16_t COLOR;
+typedef uint8_t COLOR;
 
 struct VECTOR3
 {
