@@ -50,7 +50,7 @@ void copyTexture(const TEXTURE &src, TEXTURE &dest)
 
     std::copy(src.bitmap, src.bitmap + src.width*src.height, dest.bitmap);
 }
-
+#if 0
 struct RGB24 {
     uint8_t r;
     uint8_t g;
@@ -261,7 +261,7 @@ bool saveTextureToFile(const TEXTURE &texture, const char *filename)
 
     return ret;
 }
-
+#endif
 TextureAtlasEntry textureArea(const unsigned int x, const unsigned int y, const unsigned int w, const unsigned int h)
 {
     return TextureAtlasEntry{
