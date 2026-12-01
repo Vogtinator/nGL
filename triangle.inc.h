@@ -205,7 +205,7 @@
                     #ifdef TEXTURE_SUPPORT
                         COLOR c = loc_texture.bitmap[u.floor() + v.floor()*loc_texture.width];
                         #ifdef TRANSPARENCY
-                            if(__builtin_expect(c != 0x0000, 1))
+                            if(__builtin_expect(c != TEXTURE_TRANSPARENT_COLOR, 1))
                             {
                                 *screen_buf = c;
                                 *z_buf = z;
@@ -308,7 +308,7 @@
                     #ifdef TEXTURE_SUPPORT
                         COLOR c = loc_texture.bitmap[u.floor() + v.floor()*loc_texture.width];
                         #ifdef TRANSPARENCY
-                            if(__builtin_expect(c != 0x0000, 1))
+                            if(__builtin_expect(c != TEXTURE_TRANSPARENT_COLOR, 1))
                             {
                                 *screen_buf = c;
                                 *z_buf = z;

@@ -1,6 +1,9 @@
 //Colored triangles can still be used with glBindTexture(nullptr)
 //#define TEXTURE_SUPPORT
 
+// If drawing a texture with transparency, the transparent color needs to be this
+#define TEXTURE_TRANSPARENT_COLOR 0x0000
+
 //Warning, this is slower than textured rendering!
 //#define INTERPOLATE_COLORS
 
