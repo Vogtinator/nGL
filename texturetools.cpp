@@ -279,7 +279,7 @@ void drawTexture(const TEXTURE &src, TEXTURE &dest,
 	if(src_x + src_w > src.width || src_y + src_h > src.height || dest_x + dest_w > dest.width || dest_y + dest_h > dest.height)
 		return;
 	
-	uint16_t *dest_ptr = dest.bitmap + dest_x + dest_y * dest.width;
+	COLOR *dest_ptr = dest.bitmap + dest_x + dest_y * dest.width;
 	const unsigned int dest_nextline = dest.width - dest_w;
 	
 	//Special cases, for better performance
@@ -288,7 +288,7 @@ void drawTexture(const TEXTURE &src, TEXTURE &dest,
 		dest_w = std::min(src_w, static_cast<uint16_t>(dest.width - dest_x));
 		dest_h = std::min(src_h, static_cast<uint16_t>(dest.height - dest_y));
 		
-		const uint16_t *src_ptr = src.bitmap + src_x + src_y * src.width;
+		const COLOR *src_ptr = src.bitmap + src_x + src_y * src.width;
 		const unsigned int src_nextline = src.width - dest_w;
 		
 		if(!src.has_transparency)
@@ -308,7 +308,7 @@ void drawTexture(const TEXTURE &src, TEXTURE &dest,
 			{
 				for(unsigned int j = dest_w; j--;)
 				{
-					uint16_t c = *src_ptr++;
+					COLOR c = *src_ptr++;
 					if(c != src.transparent_color)
 						*dest_ptr = c;
 					
@@ -324,8 +324,8 @@ void drawTexture(const TEXTURE &src, TEXTURE &dest,
 	}
 	
 	const GLFix dx_src = GLFix(src_w) / dest_w, dy_src = GLFix(src_h) / dest_h;
-	uint16_t *dest_line_end = std::min(dest_ptr + dest_w, dest.bitmap + dest.width * dest.height);
-	const uint16_t *dest_ptr_end = std::min(dest_ptr + dest.width * dest_h, dest.bitmap + dest.height * dest.width);
+	COLOR *dest_line_end = std::min(dest_ptr + dest_w, dest.bitmap + dest.width * dest.height);
+	const COLOR *dest_ptr_end = std::min(dest_ptr + dest.width * dest_h, dest.bitmap + dest.height * dest.width);
 	
 	GLFix src_fx = src_x, src_fy = src_y;
 	
