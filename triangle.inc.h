@@ -140,7 +140,7 @@
         high_y = SCREEN_HEIGHT - 1;
 
     int pitch = y * SCREEN_WIDTH;
-    decltype(z_buffer) z_buf_line = z_buffer + pitch;
+    decltype(&z_buffer[0]) z_buf_line = z_buffer + pitch;
     decltype(screen) screen_buf_line = screen + pitch;
 
     TriFix dx_current = dx_lower, dz_current = dz_lower;
@@ -196,7 +196,7 @@
                 TriFix r = rstart, g = gstart, b = bstart;
             #endif
 
-            decltype(z_buffer) z_buf = z_buf_line + x1;
+            decltype(&z_buffer[0]) z_buf = z_buf_line + x1;
             decltype(screen) screen_buf = screen_buf_line + x1;
             for(int x = x1; x <= x2; x += 1, ++z_buf, ++screen_buf)
             {
@@ -299,7 +299,7 @@
                 TriFix r = rend, g = gend, b = bend;
             #endif
 
-            decltype(z_buffer) z_buf = z_buf_line + x1;
+            decltype(&z_buffer[0]) z_buf = z_buf_line + x1;
             decltype(screen) screen_buf = screen_buf_line + x1;
             for(int x = x1; x <= x2; x += 1, ++z_buf, ++screen_buf)
             {

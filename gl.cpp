@@ -17,11 +17,12 @@ static SDL_Surface *scr;
 #define M(m, y, x) (m.data[y][x])
 #define P(m, y, x) (m->data[y][x])
 
-MATRIX *transformation;
+MATRIX transformation_stack[MATRIX_STACK_SIZE];
+MATRIX *transformation = &transformation_stack[0];
 static COLOR color;
 static GLFix u, v;
 static COLOR *screen;
-static uint16_t *z_buffer;
+static uint16_t z_buffer[SCREEN_WIDTH*SCREEN_HEIGHT];
 static GLFix near_plane = 256;
 static const TEXTURE *texture;
 static unsigned int vertices_count = 0;
@@ -37,10 +38,8 @@ static int matrix_stack_left = MATRIX_STACK_SIZE;
 void nglInit()
 {
     init_fastmath();
-    transformation = new MATRIX[MATRIX_STACK_SIZE];
 
     //C++ <3
-    z_buffer = new std::remove_reference<decltype(*z_buffer)>::type[SCREEN_WIDTH*SCREEN_HEIGHT];
     glLoadIdentity();
     color = colorRGB(0, 0, 0); //Black
     u = v = 0;
@@ -72,10 +71,6 @@ void nglInit()
 void nglUninit()
 {
     uninit_fastmath();
-    delete[] transformation;
-    delete[] z_buffer;
-
-    delete[] screen_inverted;
 
     #ifdef _TINSPIRE
         lcd_init(SCR_TYPE_INVALID);
