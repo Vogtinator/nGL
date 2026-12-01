@@ -19,9 +19,18 @@ def tex2ngl(src):
     name = ngl_name(os.path.splitext(os.path.basename(src))[0])
 
     out = "static constexpr const COLOR texdata_{name}[] = {{\n".format(name=name)
+    has_transparency = "false"
     i = 0
     for rgb in img.get_flattened_data():
-        out += "0x" + format(color2ngl(*rgb), "02x") + ", "
+        r, g, b, a = rgb
+        color = color2ngl(r, g, b, a)
+
+        # RGB111 does not use any but the low 3 bits ATM
+        if a < 0x80:
+            has_transparency = "true"
+            color = 0x80
+
+        out += "0x" + format(color, "02x") + ", "
         i += 1
         if i % width == 0:
             out += "\n    "
@@ -30,12 +39,12 @@ def tex2ngl(src):
     out += """static constexpr const TEXTURE {name} = {{
 .width = {width},
 .height = {height},
-.has_transparency = false,
-.transparent_color = 0x0000,
+.has_transparency = {has_transparency},
+.transparent_color = 0x80,
 .bitmap = const_cast<COLOR*>(texdata_{name})
 }};
 
-""".format(name=name, width=width, height=height)
+""".format(name=name, width=width, height=height, has_transparency=has_transparency)
 
     return out, "tex_" + name, (width, height)
 
