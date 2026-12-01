@@ -4,7 +4,7 @@
 
 #ifdef _TINSPIRE
 #include <libndls.h>
-#else
+#elif 0
 #include <SDL/SDL.h>
 #include <assert.h>
 #include <signal.h>
@@ -58,7 +58,7 @@ void nglInit()
         }
         else
             lcd_init(SCR_320x240_565);
-    #else
+    #elif 0
         SDL_Init(SDL_INIT_VIDEO);
         scr = SDL_SetVideoMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16, SDL_SWSURFACE);
         signal(SIGINT, SIG_DFL);
@@ -212,7 +212,7 @@ void nglSetBuffer(COLOR *screenBuf)
 {
     screen = screenBuf;
 }
-
+#if 0
 void nglDisplay()
 {
     #ifdef _TINSPIRE
@@ -249,7 +249,7 @@ void nglDisplay()
         }
     #endif
 }
-
+#endif
 void nglRotateX(const GLFix a)
 {
     MATRIX rot;
