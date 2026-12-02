@@ -76,8 +76,8 @@ void nglInit()
         SDL_CreateWindowAndRenderer("nGL", SCREEN_WIDTH * zoom, SCREEN_HEIGHT * zoom, SDL_WINDOW_RESIZABLE, &sdl_window, &sdl_renderer);
         SDL_SetRenderLogicalPresentation(sdl_renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
-        // Create palette for XBGR5111
-        sdl_palette = SDL_CreatePalette(0b111 + 1);
+        // Create palette for XBGR2222
+        sdl_palette = SDL_CreatePalette(0b111111 + 1);
         for (COLOR color = 0; color < sdl_palette->ncolors; color++) {
             auto rgb_color = rgbColor(color);
             sdl_palette->colors[color] = SDL_Color{uint8_t(rgb_color.r * 128), uint8_t(rgb_color.g * 128), uint8_t(rgb_color.b * 128), 0};
@@ -343,17 +343,17 @@ inline void pixel(const int x, const int y, const GLFix z, const COLOR c)
 RGB rgbColor(const COLOR c)
 {
     // XBGR5111
-    if (sizeof(COLOR) == sizeof(uint8_t)) {
+    /*if (sizeof(COLOR) == sizeof(uint8_t)) {
         const GLFix r = c & 1, g = (c >> 1) & 0b1, b = (c >> 2) & 0b1;
 
         return {r / GLFix(0b1), g / GLFix(0b1), b / GLFix(0b1)};
-    }
+    }*/
 
-    // XBGR3122
+    // XBGR3222
     if (sizeof(COLOR) == sizeof(uint8_t)) {
-        const GLFix r = c & 1, g = (c >> 1) & 0b11, b = (c >> 3) & 0b11;
+        const GLFix r = c & 0b11, g = (c >> 2) & 0b11, b = (c >> 4) & 0b11;
 
-        return {r / GLFix(0b1), g / GLFix(0b11), b / GLFix(0b11)};
+        return {r / GLFix(0b11), g / GLFix(0b11), b / GLFix(0b11)};
     }
 
     const GLFix r = (c >> 11) & 0b11111;
@@ -371,13 +371,13 @@ COLOR colorRGB(const RGB rgb)
 COLOR colorRGB(const GLFix r, const GLFix g, const GLFix b)
 {
     // XBGR5111
-    if (sizeof(COLOR) == sizeof(uint8_t)) {
+    /*if (sizeof(COLOR) == sizeof(uint8_t)) {
         return (r.round() & 1) | (((g * 0b1).round() & 1) << 1) | (((b * 0b1).round() & 1) << 2);
-    }
+    }*/
 
-    // XBGR3122
+    // XBGR3222
     if (sizeof(COLOR) == sizeof(uint8_t)) {
-        return (r.round() & 1) | (((g * 0b11).round() & 0b11) << 1) | (((b * 0b11).round() & 0b11) << 3);
+        return ((r * 0b11).round() & 0b11) | (((g * 0b11).round() & 0b11) << 2) | (((b * 0b11).round() & 0b11) << 4);
     }
 
     const int r1 = (r * GLFix(0b11111)).round();

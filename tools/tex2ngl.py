@@ -9,8 +9,8 @@ def ngl_name(string):
     return "".join([c if c.isalnum() else "_" for c in string])
 
 def color2ngl(r, g, b, _=0):
-    # RGB111 for now
-    return (r & 0b10000000) >> 7 | (g & 0b10000000) >> 6 | (b & 0b10000000) >> 5
+    # AXBGR11222 for now
+    return (r & 0b11000000) >> 6 | (g & 0b11000000) >> 4 | (b & 0b11000000) >> 2
 
 def tex2ngl(src):
     """Converts src to C header containing nGL TEXTURE. Returns tuple(code, object name, tuple(w, h))."""
@@ -25,7 +25,7 @@ def tex2ngl(src):
         r, g, b, a = rgb
         color = color2ngl(r, g, b, a)
 
-        # RGB111 does not use any but the low 3 bits ATM
+        # AXBGR11222, A means transparent
         if a < 0x80:
             has_transparency = "true"
             color = 0x80
