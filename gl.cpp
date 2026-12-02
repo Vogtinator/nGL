@@ -80,7 +80,7 @@ void nglInit()
         sdl_palette = SDL_CreatePalette(0b111 + 1);
         for (COLOR color = 0; color < sdl_palette->ncolors; color++) {
             auto rgb_color = rgbColor(color);
-            sdl_palette->colors[color] = SDL_Color{int(rgb_color.r * 128), int(rgb_color.g * 128), int(rgb_color.b * 128), 0};
+            sdl_palette->colors[color] = SDL_Color{uint8_t(rgb_color.r * 128), uint8_t(rgb_color.g * 128), uint8_t(rgb_color.b * 128), 0};
         }
 
         sdl_texture = SDL_CreateTexture(sdl_renderer, SDL_PIXELFORMAT_INDEX8, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
