@@ -398,7 +398,14 @@ void drawTextureOverlay(const TEXTURE &src, const unsigned int src_x, const unsi
             if(src.has_transparency && srcc == src.transparent_color)
                 continue;
 
-            const unsigned int r_o = (*dest >> 11) & 0b11111;
+            RGB srcrgb = rgbColor(srcc), dstrgb = rgbColor(*dest);
+
+            dstrgb.r = (dstrgb.r + srcrgb.r) / 2;
+            dstrgb.g = (dstrgb.g + srcrgb.g) / 2;
+            dstrgb.b = (dstrgb.b + srcrgb.b) / 2;
+            *dest = colorRGB(dstrgb);
+
+            /*const unsigned int r_o = (*dest >> 11) & 0b11111;
             const unsigned int g_o = (*dest >> 5) & 0b111111;
             const unsigned int b_o = (*dest >> 0) & 0b11111;
 
@@ -411,7 +418,7 @@ void drawTextureOverlay(const TEXTURE &src, const unsigned int src_x, const unsi
             const unsigned int g = (g_n + g_o) >> 1;
             const unsigned int b = (b_n + b_o) >> 1;
 
-            *dest = (r << 11) | (g << 5) | (b << 0);
+            *dest = (r << 11) | (g << 5) | (b << 0);*/
         }
 
         dest_ptr += nextline_dest;
