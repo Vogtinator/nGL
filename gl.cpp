@@ -2,13 +2,23 @@
 #include <utility>
 #include <algorithm>
 
+#ifdef PICO_BOARD
+#define NGL_VGA_PIO 1
+#endif
+
 #ifdef _TINSPIRE
 #include <libndls.h>
-#elif 0
-#include <SDL/SDL.h>
+#elif NGL_VGA_PIO
+// TODO
+#else
+#include <SDL3/SDL.h>
 #include <assert.h>
 #include <signal.h>
-static SDL_Surface *scr;
+
+static SDL_Window *sdl_window;
+static SDL_Renderer *sdl_renderer;
+static SDL_Palette *sdl_palette;
+static SDL_Texture *sdl_texture;
 #endif
 
 #include "gl.h"
@@ -58,11 +68,31 @@ void nglInit()
         }
         else
             lcd_init(SCR_320x240_565);
-    #elif 0
+    #elif NGL_VGA_PIO
+        // todo: vga-pio
+    #else
         SDL_Init(SDL_INIT_VIDEO);
-        scr = SDL_SetVideoMode(SCREEN_WIDTH, SCREEN_HEIGHT, 16, SDL_SWSURFACE);
+        int zoom = 2;
+        SDL_CreateWindowAndRenderer("nGL", SCREEN_WIDTH * zoom, SCREEN_HEIGHT * zoom, SDL_WINDOW_RESIZABLE, &sdl_window, &sdl_renderer);
+        SDL_SetRenderLogicalPresentation(sdl_renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+
+        // Create palette for XBGR5111 (TODO: XBGR2222)
+        sdl_palette = SDL_CreatePalette(8);
+        sdl_palette->colors[0b000] = SDL_Color {0, 0, 0, 0};
+        sdl_palette->colors[0b001] = SDL_Color {127, 0, 0, 0};
+        sdl_palette->colors[0b010] = SDL_Color {0, 127, 0, 0};
+        sdl_palette->colors[0b011] = SDL_Color {127, 127, 0, 0};
+        sdl_palette->colors[0b100] = SDL_Color {0, 0, 127, 0};
+        sdl_palette->colors[0b101] = SDL_Color {127, 0, 127, 0};
+        sdl_palette->colors[0b110] = SDL_Color {0, 127, 127, 0};
+        sdl_palette->colors[0b111] = SDL_Color {127, 127, 127, 0};
+
+        sdl_texture = SDL_CreateTexture(sdl_renderer, SDL_PIXELFORMAT_INDEX8, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+        SDL_SetTexturePalette(sdl_texture, sdl_palette);
+        SDL_SetTextureScaleMode(sdl_texture, SDL_SCALEMODE_NEAREST);
+
         signal(SIGINT, SIG_DFL);
-        assert(scr);
     #endif
 
     matrix_stack_left = MATRIX_STACK_SIZE;
@@ -212,7 +242,7 @@ void nglSetBuffer(COLOR *screenBuf)
 {
     screen = screenBuf;
 }
-#if 0
+
 void nglDisplay()
 {
     #ifdef _TINSPIRE
@@ -227,11 +257,15 @@ void nglDisplay()
         }
         else
             lcd_blit(screen, SCR_320x240_565);
+    #elif NGL_VGA_PIO
+        // TODO
     #else
-        SDL_LockSurface(scr);
-        std::copy(screen, screen + SCREEN_HEIGHT*SCREEN_WIDTH, reinterpret_cast<COLOR*>(scr->pixels));
-        SDL_UnlockSurface(scr);
-        SDL_UpdateRect(scr, 0, 0, 0, 0);
+        SDL_UpdateTexture(sdl_texture, NULL, screen, SCREEN_WIDTH);
+        SDL_RenderClear(sdl_renderer);
+        SDL_RenderTexture(sdl_renderer, sdl_texture, NULL, NULL);
+        SDL_RenderPresent(sdl_renderer);
+        SDL_PumpEvents();
+        SDL_Delay(16); // Hack.
     #endif
 
     #ifdef FPS_COUNTER
@@ -249,7 +283,7 @@ void nglDisplay()
         }
     #endif
 }
-#endif
+
 void nglRotateX(const GLFix a)
 {
     MATRIX rot;
