@@ -76,16 +76,12 @@ void nglInit()
         SDL_CreateWindowAndRenderer("nGL", SCREEN_WIDTH * zoom, SCREEN_HEIGHT * zoom, SDL_WINDOW_RESIZABLE, &sdl_window, &sdl_renderer);
         SDL_SetRenderLogicalPresentation(sdl_renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 
-        // Create palette for XBGR5111 (TODO: XBGR2222)
-        sdl_palette = SDL_CreatePalette(8);
-        sdl_palette->colors[0b000] = SDL_Color {0, 0, 0, 0};
-        sdl_palette->colors[0b001] = SDL_Color {127, 0, 0, 0};
-        sdl_palette->colors[0b010] = SDL_Color {0, 127, 0, 0};
-        sdl_palette->colors[0b011] = SDL_Color {127, 127, 0, 0};
-        sdl_palette->colors[0b100] = SDL_Color {0, 0, 127, 0};
-        sdl_palette->colors[0b101] = SDL_Color {127, 0, 127, 0};
-        sdl_palette->colors[0b110] = SDL_Color {0, 127, 127, 0};
-        sdl_palette->colors[0b111] = SDL_Color {127, 127, 127, 0};
+        // Create palette for XBGR5111
+        sdl_palette = SDL_CreatePalette(0b111 + 1);
+        for (COLOR color = 0; color < sdl_palette->ncolors; color++) {
+            auto rgb_color = rgbColor(color);
+            sdl_palette->colors[color] = SDL_Color{int(rgb_color.r * 128), int(rgb_color.g * 128), int(rgb_color.b * 128), 0};
+        }
 
         sdl_texture = SDL_CreateTexture(sdl_renderer, SDL_PIXELFORMAT_INDEX8, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -346,6 +342,20 @@ inline void pixel(const int x, const int y, const GLFix z, const COLOR c)
 
 RGB rgbColor(const COLOR c)
 {
+    // XBGR5111
+    if (sizeof(COLOR) == sizeof(uint8_t)) {
+        const GLFix r = c & 1, g = (c >> 1) & 0b1, b = (c >> 2) & 0b1;
+
+        return {r / GLFix(0b1), g / GLFix(0b1), b / GLFix(0b1)};
+    }
+
+    // XBGR3122
+    if (sizeof(COLOR) == sizeof(uint8_t)) {
+        const GLFix r = c & 1, g = (c >> 1) & 0b11, b = (c >> 3) & 0b11;
+
+        return {r / GLFix(0b1), g / GLFix(0b11), b / GLFix(0b11)};
+    }
+
     const GLFix r = (c >> 11) & 0b11111;
     const GLFix g = (c >> 5) & 0b111111;
     const GLFix b = (c >> 0) & 0b11111;
@@ -360,9 +370,14 @@ COLOR colorRGB(const RGB rgb)
 
 COLOR colorRGB(const GLFix r, const GLFix g, const GLFix b)
 {
+    // XBGR5111
     if (sizeof(COLOR) == sizeof(uint8_t)) {
-        // XBGR5111
-        return (r.round() & 1) | ((g.round() & 1) << 1) | ((b.round() & 1) << 2);
+        return (r.round() & 1) | (((g * 0b1).round() & 1) << 1) | (((b * 0b1).round() & 1) << 2);
+    }
+
+    // XBGR3122
+    if (sizeof(COLOR) == sizeof(uint8_t)) {
+        return (r.round() & 1) | (((g * 0b11).round() & 0b11) << 1) | (((b * 0b11).round() & 0b11) << 3);
     }
 
     const int r1 = (r * GLFix(0b11111)).round();
