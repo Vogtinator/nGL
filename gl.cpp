@@ -360,6 +360,11 @@ COLOR colorRGB(const RGB rgb)
 
 COLOR colorRGB(const GLFix r, const GLFix g, const GLFix b)
 {
+    if (sizeof(COLOR) == sizeof(uint8_t)) {
+        // XBGR5111
+        return (r.round() & 1) | ((g.round() & 1) << 1) | ((b.round() & 1) << 2);
+    }
+
     const int r1 = (r * GLFix(0b11111)).round();
     const int g1 = (g * GLFix(0b111111)).round();
     const int b1 = (b * GLFix(0b11111)).round();
@@ -863,7 +868,6 @@ GLFix nglGetNearPlane()
 void glColor3f(const GLFix r, const GLFix g, const GLFix b)
 {
     color = colorRGB(r, g, b);
-    color = 0xFF;
 }
 
 void glTexCoord2f(const GLFix nu, const GLFix nv)
