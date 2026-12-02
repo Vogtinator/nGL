@@ -46,7 +46,7 @@ def tex2ngl(src):
 
 """.format(name=name, width=width, height=height, has_transparency=has_transparency)
 
-    return out, "tex_" + name, (width, height)
+    return out, name, (width, height)
 
 def main(argv):
     if len(argv) != 2 and len(argv) != 3:
