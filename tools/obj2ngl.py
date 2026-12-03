@@ -312,7 +312,7 @@ def dump_ngl(path, source):
 
     out = """//Generated from {source} by obj2ngl.py
 #include "gldrawarray.h"
-
+#ifndef NGL_OBJ_DEFINED
 struct ngl_object {{
     unsigned int count_positions;
     const VECTOR3 *positions;
@@ -321,6 +321,8 @@ struct ngl_object {{
     const IndexedVertex *vertices;
     const TEXTURE *texture;
 }};
+#define NGL_OBJ_DEFINED 1
+#endif
 
 static const VECTOR3 positions_{name}[] = {{
     {positions}
