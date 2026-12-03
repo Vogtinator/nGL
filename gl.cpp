@@ -43,7 +43,7 @@ static COLOR *screen_inverted; //For monochrome calcs
 #ifdef FPS_COUNTER
     volatile unsigned int fps;
 #endif
-static int matrix_stack_left = MATRIX_STACK_SIZE;
+static int matrix_stack_left = MATRIX_STACK_SIZE - 1;
 
 void nglInit()
 {
