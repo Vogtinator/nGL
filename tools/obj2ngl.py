@@ -215,7 +215,7 @@ def ngl_vertex(obj, vertex, color, position_min):
 
             u *= width
             v *= height
-            # v = height - v # Invert V
+            v = height - v # Invert V
             color = "0" # When a texture is available, the color is used for flags. Keep them unset.
 
     return "{" + ", ".join([str(vertex[0] - position_min), format(u, "1.3f")+"f", format(v, "1.3f")+"f", color]) + "}"
