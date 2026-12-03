@@ -11,6 +11,7 @@ from tex2ngl import color2ngl, ngl_name, tex2ngl
 # For a description of objects, see handle_o
 materials = {} # Dict of all materials
 current_material = "" # Index into materials
+current_usemtl = None
 objects = {} # Dict of all objects
 current_object = "" # Index into objects
 usemtl = "" # Current selected material
@@ -94,7 +95,7 @@ def handle_f(args, file, line):
         handle_o(["o", current_object + "_" + str(line)], file, line)
 
     objects[current_object]['face_type'] = len(args) - 1
-    if objects[current_object]['material'] is None:
+    if objects[current_object]['material'] is None and current_usemtl is not None:
         objects[current_object]['material'] = current_usemtl
 
     objects[current_object]['faces'] += [args_to_face(args[1:])]
