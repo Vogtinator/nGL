@@ -226,7 +226,7 @@ def ngl_face(obj, face, position_min):
 
     color = "0"
     material = objects[obj]['material']
-    if material:
+    if material and materials[material]['colors']['diffuse']:
         color = color2ngl(*[int(255*i) for i in materials[material]['colors']['diffuse']])
         color = "0x" + format(color, "04x")
 
