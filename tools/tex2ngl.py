@@ -16,7 +16,7 @@ def tex2ngl(src):
     """Converts src to C header containing nGL TEXTURE. Returns tuple(code, object name, tuple(w, h))."""
     img = Image.open(src).convert(mode="RGBA")
     width, height = img.size
-    name = ngl_name(os.path.splitext(os.path.basename(src))[0])
+    name = "tex_" + ngl_name(os.path.splitext(os.path.basename(src))[0])
 
     out = "static constexpr const COLOR texdata_{name}[] = {{\n".format(name=name)
     has_transparency = "false"
